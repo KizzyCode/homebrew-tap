@@ -12,6 +12,17 @@ cask "kc-uvtools" do
 
   app "UVtools.app"
 
+  postflight_steps do
+    run "/usr/bin/xattr",
+      args: ["-d", "-r", "com.apple.quarantine", "{{appdir}}/UVtools.app"],
+      must_succeed: false,
+      print_stderr: false
+    
+    run "/usr/bin/codesign",
+        args: ["--force", "--deep", "--sign", "-", "{{appdir}}/UVtools.app"],
+        base: :appdir
+  end
+
   zap trash: [
     "~/Library/Preferences/com.UVtools.plist",
     "~/Library/Saved Application State/com.UVtools.savedState",
